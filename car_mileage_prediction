@@ -1,0 +1,112 @@
+## 1. Import Necessary libraries
+
+import pandas as pd
+from matplotlib import pyplot as plt
+import seaborn as sns
+from sklearn.linear_model import LinearRegression
+
+import warnings
+warnings.filterwarnings("ignore")
+
+## 2. Import Dataset
+
+cars_data = pd.read_csv(filepath_or_buffer = "Cars.csv")
+cars_data
+
+## 3. Data Understanding
+
+### 3.1 perform Initial Investigation on the data
+cars_data.shape
+cars_data.isna().sum()
+cars_data.dtypes
+cars_data.describe()
+
+## Now, let's check for the Assumptions
+
+## Test 1: Linearity Test
+sns.lmplot(data = cars_data, x="HP", y="MPG",)
+sns.lmplot(data = cars_data, x="VOL", y="MPG",)
+sns.lmplot(data = cars_data, x="SP", y="MPG",)
+sns.lmplot(data = cars_data, x="WT", y="MPG",)
+
+#### Test 1 Linearity Failed.
+
+## Test 2: Normality Test
+
+plt.hist(cars_data["HP"])
+sns.distplot(x=cars_data["HP"])
+plt.title("HP Distriubution")
+plt.show()
+plt.hist(cars_data["SP"])
+plt.hist(cars_data["VOL"])
+plt.hist(cars_data["WT"])
+
+### Test 2 Normality also Failed
+
+## Test 3 - Multicollinearity Test
+
+corr_matrix = cars_data.corr()
+corr_matrix
+sns.heatmap(data = corr_matrix,annot=True)
+plt.show()
+### Test 3 - There is Multicollinearity in the Data
+
+## Test 4 - AutoRegression Passed
+
+## 4. Data Preparation
+
+cars_data
+X = cars_data[["HP","VOL","SP","WT"]]
+X
+y = cars_data["MPG"]
+y
+### There is nothing to prepare because all features are numeric.
+
+## 5. Model Building
+
+linear_model  = LinearRegression()
+
+## 6. Model Training
+
+linear_model.fit(X,y)
+linear_model.intercept_
+linear_model.coef_
+
+## 7.Model Testing
+
+y_pred = linear_model.predict(X)
+y_pred
+
+## 8. Model Evaluation
+
+error = y - y_pred
+error
+cars_data["error"] = error
+cars_data
+del cars_data["error"]
+cars_data
+
+### Let's now perform Test 5: Homoscedasticity Test
+
+plt.scatter(data=cars_data, x = "HP", y = "error")
+sns.scatterplot( data=cars_data,x = "WT", y = error)
+plt.show()
+
+### Test 5 Homoscedasticity Test also Failed
+
+## Test 6: Zero Residual Mean Test
+
+sns.scatterplot(x = cars_data["MPG"], y = y_pred)
+plt.show()
+
+### Test 6: Zero Residual Mean Test is also Failed
+
+## 9. Model Deployment
+
+from pickle import dump
+dump(obj = linear_model,file = open(file = "linear_intelligence_file.pkl", mode='wb'))
+from pickle import load
+linear_intel_pkl = load(file = open(file = "linear_intelligence_file.pkl", mode='rb'))
+linear_intel_pkl
+linear_intel_pkl.predict(X)
+## THE END!!
